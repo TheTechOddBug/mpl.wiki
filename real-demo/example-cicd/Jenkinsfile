@@ -1,0 +1,6 @@
+@Library('example-cicd') _
+
+ExampleProjectPipeline {
+  modules.Deploy = null
+  modules.Test = null
+}

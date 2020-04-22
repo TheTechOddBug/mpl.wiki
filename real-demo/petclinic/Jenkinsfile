@@ -1,0 +1,13 @@
+@Library('example-cicd') _
+
+ExampleProjectPipeline {
+  docker = [
+    artifacts: 'target/petclinic.war',
+    deploy_name: "target-${new Random().nextInt()}",
+    deploy_image: "petclinic",
+  ]
+  selenium = [
+    maven_profile: 'selenium-tests',
+    target_url: 'http://target-host:8080/petclinic',
+  ]
+}

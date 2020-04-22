@@ -1,0 +1,1 @@
+Init of the MPL library and specify some custom paths of our shared lib

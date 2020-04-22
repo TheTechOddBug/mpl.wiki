@@ -1,0 +1,304 @@
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: jenkins-sa
+  namespace: example-infra
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: jenkins-sa-edit
+  namespace: example-infra
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+subjects:
+  - kind: ServiceAccount
+    namespace: example-infra
+    name: jenkins-sa
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jenkins-service
+  namespace: example-infra
+  labels:
+    app: jenkins-service
+spec:
+  ports:
+    - name: web
+      protocol: TCP
+      port: 80
+      targetPort: web
+    - name: jnlp
+      protocol: TCP
+      port: 50000
+      targetPort: jnlp
+  selector:
+    app: jenkins-app
+  sessionAffinity: None
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jenkinsbro-config
+  namespace: example-infra
+data:
+  secrets.conf: |
+    // WARNING: actually should not be stored as a clear text, just for example purposes
+    nexus.user = 'jenkins-deploy'
+    nexus.password = 'jenkins-deploy'
+
+  jenkinsbro.conf: |
+    NEXUS_URL = 'http://nexus-service'
+
+    modules {
+      global {
+        num_executors_on_master = 0
+        jenkins_root_url = 'http://localhost:8085'
+        variables {
+          NEXUS_SERVER_ID = 'example-infra-nexus'
+          NEXUS_REPO_SNAPSHOTS = "${NEXUS_URL}/repository/maven-snapshots"
+          NEXUS_REPO_RELEASES = "${NEXUS_URL}/repository/maven-releases"
+        }
+      }
+
+      credentials {
+        nexus_deploy {
+          id = 'nexus-deploy-account'
+          type = 'password'
+          user_id = secrets.nexus.user
+          password = secrets.nexus.password
+          description = 'Nexus deploy credentials for jenkins'
+        }
+      }
+
+      pipeline_libraries {
+        mpl {
+          name = 'mpl'
+          version = 'master'
+          scm_path = 'http://git-service/example-org/mpl'
+        }
+        example_cicd {
+          name = 'example-cicd'
+          version = 'master'
+          scm_path = 'http://git-service/example-org/example-cicd'
+        }
+      }
+
+      tools {
+        Maven {
+          'Maven 3' {
+            installers = [[
+              name: 'Extract *.zip/*.tar.gz',
+              params: [
+                '', // label
+                "${NEXUS_URL}/repository/maven-public/org/apache/maven/apache-maven/3.6.1/apache-maven-3.6.1-bin.zip", // url
+                'apache-maven-3.6.1', // subdir
+              ],
+            ]]
+          }
+        }
+        Git {
+          jgit {
+            tool = 'JGit'
+            empty_constructor = true
+          }
+        }
+        'Custom tool' {
+          kaniko {
+            installers = [[
+              name: 'Extract *.zip/*.tar.gz',
+              params: [
+                '', // label
+                "${NEXUS_URL}/repository/maven-releases/com.google.GoogleContainerTools/kaniko/0.19.0/kaniko-0.19.0.zip", // url
+                '', // subdir
+              ],
+            ]]
+          }
+        }
+      }
+
+      kubernetes {
+        default_cluster {
+          jenkins_url = 'http://jenkins-service/'
+          namespace = 'example-infra'
+          templates {
+            java {
+              usage_mode = 'NORMAL'
+              containers {
+                jnlp {
+                  image = 'jenkins-agent-jnlp'
+                  request_cpu = 0.1
+                  request_memory = '256Mi'
+                  limit_cpu = 1
+                  limit_memory = '256Mi'
+                  env {
+                    JAVA_TOOL_OPTIONS = '-Xmx224m'
+                  }
+                }
+                worker {
+                  image = 'openjdk:8-jdk-slim'
+                  tty_enabled = true
+                  command = 'cat'
+                  request_cpu = 1
+                  request_memory = '2Gi'
+                  limit_cpu = 2
+                  limit_memory = '4Gi'
+                  env {
+                    JAVA_TOOL_OPTIONS = '-Xmx128m'
+                    MAVEN_OPTS = '-Xmx2048m'
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      config_file_provider {
+        GlobalMavenSettings {
+          name = 'Global Maven Settings'
+          type = 'maven_settings'
+          comment = 'Global Maven settings'
+          content = """<?xml version="1.0" encoding="UTF-8"?>
+    <settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd">
+      <mirrors>
+        <mirror>
+          <id>example-infra-nexus</id>
+          <url>${NEXUS_URL}/repository/maven-public</url>
+          <mirrorOf>external:*</mirrorOf>
+        </mirror>
+      </mirrors>
+
+      <profiles>
+        <profile>
+          <id>example-infra-nexus</id>
+          <repositories>
+            <repository>
+              <id>example-infra-nexus</id>
+              <url>${NEXUS_URL}/repository/maven-public</url>
+              <releases>
+                <checksumPolicy>fail</checksumPolicy>
+              </releases>
+              <snapshots>
+                <checksumPolicy>fail</checksumPolicy>
+              </snapshots>
+            </repository>
+          </repositories>
+          <pluginRepositories>
+            <pluginRepository>
+              <id>example-infra-nexus</id>
+              <url>${NEXUS_URL}/repository/maven-public</url>
+              <releases>
+                <checksumPolicy>fail</checksumPolicy>
+              </releases>
+              <snapshots>
+                <enabled>false</enabled>
+              </snapshots>
+            </pluginRepository>
+          </pluginRepositories>
+        </profile>
+      </profiles>
+
+      <activeProfiles>
+        <activeProfile>example-infra-nexus</activeProfile>
+      </activeProfiles>
+
+      <servers>
+        <server>
+          <id>example-infra-nexus</id>
+          <username>\${env.NEXUS_USER}</username>
+          <password>\${env.NEXUS_PASSWORD}</password>
+        </server>
+      </servers>
+    </settings>"""
+        }
+        DockerConfig {
+          name = 'config.json'
+          type = 'json'
+          comment = 'Docker config'
+          content = """{
+      "insecure-registries": [
+        "nexus-service:5000"
+      ],
+      "disable-legacy-registry": true,
+      "auths": {
+        "nexus-service:5000": {
+          "auth": "${(secrets.nexus.user+':'+secrets.nexus.password).bytes.encodeBase64().toString()}"
+        }
+      }
+    }"""
+        }
+      }
+    }
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: jenkins-app
+  namespace: example-infra
+  labels:
+    app: jenkins-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jenkins-app
+  serviceName: jenkins-app
+  template:
+    metadata:
+      labels:
+        app: jenkins-app
+    spec:
+      containers:
+        - image: jenkinsbro-master
+          imagePullPolicy: IfNotPresent
+          name: jenkins-app
+          resources: {}
+          env:
+            - name: JENKINSBRO_CONFIGS_PATH
+              value: /srv/jenkinsbro/jenkinsbro.conf
+            - name: JENKINSBRO_SECRETS_PATH
+              value: /srv/jenkinsbro/secrets.conf
+          volumeMounts:
+            - mountPath: /var/jenkins_home
+              name: persistentdata
+            - name: jenkinsbro-config
+              mountPath: /srv/jenkinsbro/jenkinsbro.conf
+              subPath: jenkinsbro.conf
+            - name: jenkinsbro-config
+              mountPath: /srv/jenkinsbro/secrets.conf
+              subPath: secrets.conf
+          ports:
+            - containerPort: 8080
+              name: web
+              protocol: TCP
+            - containerPort: 50000
+              name: jnlp
+              protocol: TCP
+      serviceAccountName: jenkins-sa
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: persistentdata
+          persistentVolumeClaim:
+            claimName: jenkins-data-pvc
+        - name: jenkinsbro-config
+          configMap:
+            name: jenkinsbro-config
+            items:
+              - key: jenkinsbro.conf
+                path: jenkinsbro.conf
+              - key: secrets.conf
+                path: secrets.conf

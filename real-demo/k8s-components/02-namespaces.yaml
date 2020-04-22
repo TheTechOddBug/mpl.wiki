@@ -1,0 +1,23 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: example-infra
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: example-dev
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: example-qa
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: example-prod

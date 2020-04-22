@@ -1,0 +1,68 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexus-service
+  namespace: example-infra
+  labels:
+    app: nexus-service
+spec:
+  ports:
+    - name: web
+      protocol: TCP
+      port: 80
+      targetPort: web
+    - name: docker
+      protocol: TCP
+      port: 5000
+      targetPort: docker
+  selector:
+    app: nexus-app
+  sessionAffinity: None
+  type: ClusterIP
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: nexus-app
+  namespace: example-infra
+  labels:
+    app: nexus-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nexus-app
+  serviceName: nexus-app
+  template:
+    metadata:
+      labels:
+        app: nexus-app
+    spec:
+      containers:
+        - image: sonatype/nexus3:3.22.1
+          imagePullPolicy: IfNotPresent
+          name: nexus-app
+          volumeMounts:
+            - name: persistentdata
+              mountPath: /nexus-data
+            - name: tmp-volume           # Otherwise will fail with tmp noexec issue
+              mountPath: /nexus-data/tmp
+          resources: {}
+          ports:
+            - containerPort: 8081
+              name: web
+              protocol: TCP
+            - containerPort: 5000
+              name: docker
+              protocol: TCP
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - name: persistentdata
+          persistentVolumeClaim:
+            claimName: nexus-data-pvc
+        - name: tmp-volume
+          emptyDir: {}

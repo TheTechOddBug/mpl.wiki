@@ -82,13 +82,6 @@
             <groupId>org.springframework</groupId>
             <artifactId>org.springframework.context</artifactId>
             <version>${spring.version}</version>
-            <exclusions>
-                <!-- Exclude Commons Logging in favor of SLF4j -->
-                <exclusion>
-                    <groupId>org.apache.commons</groupId>
-                    <artifactId>com.springsource.org.apache.commons.logging</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.springframework</groupId>
@@ -198,11 +191,6 @@
             <artifactId>com.springsource.org.hibernate.ejb</artifactId>
             <version>${hibernate-jpa.version}</version>
             <exclusions>
-                <!-- Exclude Commons Logging in favor of SLF4j -->
-                <exclusion>
-                    <groupId>org.apache.commons</groupId>
-                    <artifactId>com.springsource.org.apache.commons.logging</artifactId>
-                </exclusion>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>com.springsource.slf4j.api</artifactId>
@@ -214,11 +202,6 @@
             <artifactId>com.springsource.org.hibernate.annotations</artifactId>
             <version>${hibernate-jpa.version}</version>
             <exclusions>
-                <!-- Exclude Commons Logging in favor of SLF4j -->
-                <exclusion>
-                    <groupId>org.apache.commons</groupId>
-                    <artifactId>com.springsource.org.apache.commons.logging</artifactId>
-                </exclusion>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
                     <artifactId>com.springsource.slf4j.api</artifactId>
@@ -236,13 +219,6 @@
             <groupId>org.apache.openjpa</groupId>
             <artifactId>com.springsource.org.apache.openjpa</artifactId>
             <version>${openjpa.version}</version>
-            <exclusions>
-                <!-- Exclude Commons Logging in favor of SLF4j -->
-                <exclusion>
-                    <groupId>org.apache.commons</groupId>
-                    <artifactId>com.springsource.org.apache.commons.logging</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
 
         <!-- Servlet -->

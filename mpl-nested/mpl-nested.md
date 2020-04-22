@@ -1,5 +1,4 @@
-Nested MPL library
-==================
+# Nested MPL library
 
 Example of the nested library built on top of MPL
 
@@ -9,6 +8,10 @@ Example of the nested library built on top of MPL
 * Overridden MavenBuild module that uses original one from MPL library
 * Additional simple pipeline NestedPipeline
 * Supports testing framework based on MPL
+
+## Video demo
+
+* Nested Library: https://youtu.be/UsThHFze76Y
 
 ## TODO
 

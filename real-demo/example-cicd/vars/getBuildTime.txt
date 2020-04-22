@@ -1,0 +1,1 @@
+Simplify getting properly formatted time of the build

@@ -1,5 +1,4 @@
-MPL Build example
-=================
+# MPL Build example
 
 Make sure you setup the Jenkins Master: [Jenkins Master setup](Jenkins-Master-setup)
 

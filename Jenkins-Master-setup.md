@@ -1,10 +1,9 @@
-Jenkins Master setup
-====================
+# Jenkins Master setup
 
 To test the MPL & examples you need a properly configured Jenkins Master, here is described how to run it using docker.
 
-Basic installation
-------------------
+## Basic installation
+
 1. You need installed docker on your system (Mac & Linux should be fine, but Win users will suffer as usual).
 2. Run the jenkins master using shell command (Linux & Mac):
     ```
@@ -15,8 +14,8 @@ Basic installation
 5. Choose "Install suggested plugins" - it will take some time.
 7. Now, when plugins are installed, continue as admin, leave default url and continue to the default dashboard.
 
-Dynamic agents
---------------
+## Dynamic agents
+
 I do recommend to use dynamic docker agents even if it's a local jenkins for testing to make sure you creating really portable pipelines. 
 
 1. Allow jenkins to use the docker daemon to create agents, execute the next command in terminal:
@@ -43,8 +42,8 @@ I do recommend to use dynamic docker agents even if it's a local jenkins for tes
         <HOME dir on host system>/Work:/home/user/Work
         ```
 
-MPL library setup
------------------
+## MPL library setup
+
 To run demos we need a configured MPL jenkins shared library.
 
 1. Go to "Manage Jenkins" --> "Configure System" and find "Global Pipeline Libraries" section.
