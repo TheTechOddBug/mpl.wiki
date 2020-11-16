@@ -4,11 +4,11 @@ Release article: https://blog.griddynamics.com/developing-a-modular-pipeline-lib
 
 ## Overview & Demo videos
 
-1. Intro: https://youtu.be/NpnQS3fFlyI
-2. Overview: https://youtu.be/wwi7oREL02k
-3. MPL Build: https://youtu.be/QZsQThhPk-Y
-4. Nested Library: https://youtu.be/UsThHFze76Y
-5. Petclinic Selenium: https://youtu.be/GLtvxY1S3Aw
+1. Introduction: https://youtu.be/02zCNJ20AC0
+2. Overview: https://youtu.be/CXghkwmsoXY
+3. MPL Build: https://youtu.be/knXX18E-W_s
+4. Nested Library: https://youtu.be/D72vnIBxQYE
+5. Petclinic Selenium: https://youtu.be/Gq8RYlZjds0
 
 ## Setup Jenkins Master
 
