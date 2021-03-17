@@ -12,8 +12,3 @@ Example of the nested library built on top of MPL
 ## Video demo
 
 * Nested Library: https://youtu.be/UsThHFze76Y
-
-## TODO
-
-* Tests using MPL testing framework
-* More examples
