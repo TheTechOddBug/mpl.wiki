@@ -23,8 +23,8 @@ I do recommend to use dynamic docker agents even if it's a local jenkins for tes
     docker exec -it -u 0 jenkins chmod o+rw /var/run/docker.sock
     ```
 2. We need an additional plugin to manage docker jenkins agents: Go to "Manage Jenkins" --> "Manage Plugins" --> tab "Available", search for "Docker" plugin and install it without restart.
-3. Now we need to configure the plugin:
-    1. Go to "Manage Jenkins" --> "Configure System", scroll all the way down, click on "Cloud" button and select "Docker" - it will add new cloud provider.
+3. Now we need to configure the docker cloud plugin:
+    1. Click on "Build Executor Status" in the dashboard, click on "Configure Clouds", click on "Add new Cloud" and select "Docker" - it will add new cloud provider.
     2. Let's configure the added cloud: click on "Docker Cloud Details" button and set **Docker Host URI** to "unix:///var/run/docker.sock".
     3. Now click on "Test Connection" button - it should show the docker daemon version and API version.
     4. Set the "Enabled" flag.
@@ -37,21 +37,21 @@ I do recommend to use dynamic docker agents even if it's a local jenkins for tes
         * **Name:** "jnlp"
         * **Docker Image:** "jenkins/jnlp-slave:alpine"
         * **Remote File System Root:** /home/jenkins
-    4. Click on "Container Settings" button and setup volumes: I'm usually mount my Work directory to have access to my local git repositories:
+    4. Click on "Container Settings" button and add "Mounts": I'm usually mount my Work directory to have access to my local git repositories:
         ```
         <HOME dir on host system>/Work:/home/user/Work
         ```
+    5. Click "Save" button and the docker cloud plugin is configured
 
 ## MPL library setup
 
 To run demos we need a configured MPL jenkins shared library.
 
-1. Go to "Manage Jenkins" --> "Configure System" and find "Global Pipeline Libraries" section.
-2. Click "Add" button to add a new one.
-3. Set the values:
+1. Go to "Manage Jenkins" --> "Configure System" and find "Global Pipeline Libraries" section and click "Add" button to add a new one.
+2. Set the values:
     * **Name:** "mpl"
     * **Default Version:** "master"
-4. Select "Modern SCM" in "Retrieval method" section
-5. And select "Source Code Management":
+3. Select "Modern SCM" in "Retrieval method" section
+4. And select "Source Code Management":
     * If you have local clone of MPL - use "Git" and set "Project Repository", for example "/home/user/Work/git/mpl"
     * If you want to use github - select "GitHub" and configure it accordingly.
