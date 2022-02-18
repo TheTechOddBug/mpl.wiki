@@ -39,7 +39,7 @@ I do recommend to use dynamic docker agents even if it's a local jenkins for tes
         * **Remote File System Root:** /home/jenkins
     4. Click on "Container Settings" button and add "Mounts": I'm usually mount my Work directory to have access to my local git repositories:
         ```
-        <HOME dir on host system>/Work:/home/user/Work
+        type=bind,src=<HOME dir on host system>/Work,dst=/home/user/Work
         ```
     5. Click "Save" button and the docker cloud plugin is configured
 
